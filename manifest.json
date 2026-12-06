@@ -1,8 +1,8 @@
 {
   "id": "marangoz-desi-app",
-  "name": "Marangoz Desi Hesaplama",
+  "name": "Marangoz Desi & Fiyat Hesaplama",
   "short_name": "Marangoz Desi",
-  "description": "Marangoz desi hesaplama uygulaması - Çap × Çap × 785 × Uzunluk formülü ile hesaplama",
+  "description": "Yuvarlak ve biçilmiş (En × Boy × Kalınlık) ağaç desi ve TL fiyat hesaplama uygulaması",
   "start_url": "./index.html",
   "display": "standalone",
   "display_override": ["window-controls-overlay"],

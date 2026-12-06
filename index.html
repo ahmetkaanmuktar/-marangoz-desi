@@ -3,372 +3,1030 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marangoz Desi Hesaplama</title>
-    
+    <title>Marangoz Desi &amp; Fiyat Hesaplama</title>
+
     <!-- PWA Meta Tags -->
-    <meta name="description" content="Marangoz desi hesaplama uygulaması - Çap × Çap × 785 × Uzunluk formülü ile hesaplama">
-    <meta name="theme-color" content="#8B4513">
+    <meta name="description" content="Kolay kullanımlı yuvarlak ve biçilmiş ağaç desi ve TL fiyat hesaplama uygulaması">
+    <meta name="theme-color" content="#5A2D0C">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Marangoz Desi">
-    <meta name="msapplication-TileColor" content="#8B4513">
-    
+    <meta name="msapplication-TileColor" content="#5A2D0C">
+
     <!-- PWA Manifest -->
     <link rel="manifest" href="./manifest.json">
-    
+
     <!-- Icons -->
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
     <link rel="apple-touch-icon" href="./icon-192.png">
+
     <style>
+        :root {
+            --wood-950: #361907;
+            --wood-800: #5A2D0C;
+            --wood-600: #8C4A19;
+            --wood-400: #C97A36;
+            --wood-100: #F8F1E7;
+            --wood-50: #FCF9F4;
+            --border: #E4D5C3;
+
+            --green-700: #11663A;
+            --green-600: #18824B;
+            --green-500: #22A05E;
+            --green-100: #E6F6EC;
+            --green-border: #B7E4C9;
+
+            --red-600: #C9352B;
+            --red-100: #FDECEC;
+            --red-border: #F5C2BF;
+
+            --text-main: #1F140E;
+            --text-muted: #665548;
+            --surface: #FFFFFF;
+            --page-bg: #EFE7DC;
+
+            --radius-xl: 22px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-card: 0 14px 36px rgba(54, 25, 7, 0.14);
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(201, 122, 54, 0.22), transparent 45%),
+                radial-gradient(circle at bottom right, rgba(90, 45, 12, 0.16), transparent 50%),
+                var(--page-bg);
             min-height: 100vh;
-            padding: 20px;
+            padding: 14px 10px 40px;
+            color: var(--text-main);
         }
 
         .container {
-            max-width: 600px;
+            max-width: 580px;
             margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-card);
             overflow: hidden;
+            border: 1px solid rgba(140, 74, 25, 0.15);
         }
 
+        /* Üst Başlık */
         header {
-            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+            background: linear-gradient(135deg, var(--wood-950) 0%, var(--wood-800) 55%, var(--wood-600) 100%);
             color: white;
             text-align: center;
-            padding: 30px;
+            padding: 22px 18px 20px;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--wood-400), #F0B674, var(--wood-400));
         }
 
         header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-size: 1.75rem;
+            font-weight: 900;
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
         }
 
         header p {
-            font-size: 1.1em;
-            opacity: 0.9;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
         }
 
         .calculator {
-            padding: 40px;
+            padding: 20px 18px 24px;
         }
 
-        .input-group {
-            margin-bottom: 25px;
+        /* Adım Başlıkları */
+        .step-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--wood-800);
+            margin-bottom: 10px;
+        }
+
+        .step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--wood-800);
+            color: white;
+            font-size: 0.82rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .block {
+            margin-bottom: 20px;
+        }
+
+        /* Sesli Hesaplama Bölümü */
+        .voice-card {
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #FFF7ED 0%, #FDEBD6 100%);
+            border: 2px solid #E8C39E;
+            border-radius: var(--radius-lg);
+            padding: 14px;
+        }
+
+        .voice-btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 16px 16px;
+            background: linear-gradient(135deg, #B93815 0%, #DC5624 100%);
+            color: white;
+            font-size: 1.12rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 8px 18px rgba(185, 56, 21, 0.28);
+            transition: all 0.2s ease;
+        }
+
+        .voice-btn:active {
+            transform: scale(0.98);
+        }
+
+        .voice-btn.listening {
+            background: linear-gradient(135deg, #C92020 0%, #EF3B3B 100%);
+            box-shadow: 0 0 0 0 rgba(239, 59, 59, 0.55);
+            animation: micPulse 1.2s infinite;
+        }
+
+        .voice-icon {
+            font-size: 1.35rem;
+            line-height: 1;
+        }
+
+        .voice-hint {
+            margin-top: 9px;
+            font-size: 0.84rem;
+            color: var(--wood-800);
+            text-align: center;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .voice-status {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: none;
+            line-height: 1.45;
+        }
+
+        .voice-status.visible {
+            display: block;
+        }
+
+        .voice-status.info {
+            background: white;
+            color: var(--wood-950);
+            border: 1.5px solid #E4C3A3;
+        }
+
+        .voice-status.ok {
+            background: var(--green-100);
+            color: var(--green-700);
+            border: 1.5px solid var(--green-border);
+        }
+
+        .voice-status.warn {
+            background: var(--red-100);
+            color: var(--red-600);
+            border: 1.5px solid var(--red-border);
+        }
+
+        @keyframes micPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 59, 59, 0.55); }
+            70% { box-shadow: 0 0 0 14px rgba(239, 59, 59, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 59, 59, 0); }
+        }
+
+        /* 1. Ağaç Şekli Sekmeleri */
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: var(--wood-100);
+            padding: 6px;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--border);
+        }
+
+        .mode-tab {
+            border: none;
+            background: transparent;
+            padding: 14px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .mode-tab .tab-main {
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .mode-tab .tab-sub {
+            font-size: 0.8rem;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+
+        .mode-tab.active {
+            background: linear-gradient(135deg, var(--wood-800), var(--wood-600));
+            color: white;
+            box-shadow: 0 6px 16px rgba(90, 45, 12, 0.28);
+        }
+
+        .mode-tab:active {
+            transform: scale(0.98);
+        }
+
+        /* 2. Ağaç Türü Kartları (2x2 Büyük Butonlar) */
+        .wood-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .wood-card {
+            position: relative;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 14px 12px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 82px;
+        }
+
+        .wood-card:hover {
+            border-color: var(--wood-400);
+            background: var(--wood-50);
+        }
+
+        .wood-card:active {
+            transform: scale(0.98);
+        }
+
+        .wood-card.active {
+            border-color: var(--wood-800);
+            background: var(--wood-100);
+            box-shadow: 0 0 0 3px rgba(90, 45, 12, 0.15);
+        }
+
+        .wood-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wood-name {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .wood-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: transparent;
+            flex-shrink: 0;
+            transition: all 0.18s ease;
+        }
+
+        .wood-card.active .wood-check {
+            background: var(--green-600);
+            border-color: var(--green-600);
+            color: white;
+        }
+
+        .wood-price-badge {
+            display: inline-block;
+            align-self: flex-start;
+            background: #EFE3D4;
+            color: var(--wood-950);
+            font-weight: 900;
+            font-size: 1rem;
+            padding: 4px 11px;
+            border-radius: 999px;
+        }
+
+        .wood-card.active .wood-price-badge {
+            background: var(--wood-800);
+            color: white;
+        }
+
+        /* Özel Fiyat Satırı */
+        .custom-price-toggle {
+            margin-top: 10px;
+            width: 100%;
+            border: 2px dashed var(--border);
+            background: var(--wood-50);
+            color: var(--wood-800);
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.18s ease;
+        }
+
+        .custom-price-toggle.active {
+            border-style: solid;
+            border-color: var(--wood-800);
+            background: var(--wood-100);
+        }
+
+        .custom-price-box {
+            margin-top: 10px;
+            display: none;
+            background: var(--wood-50);
+            border: 2px solid var(--wood-800);
+            border-radius: var(--radius-md);
+            padding: 12px;
+        }
+
+        .custom-price-box.visible {
+            display: block;
+        }
+
+        /* 3. Ölçü Girişleri */
+        .mode-panel {
+            display: none;
+        }
+
+        .mode-panel.active {
+            display: block;
+        }
+
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .inputs-grid.three-col {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
         }
 
         .input-group label {
-            display: block;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 8px;
-            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            font-size: 0.96rem;
+        }
+
+        .unit-tag {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--wood-800);
+            background: var(--wood-100);
+            padding: 2px 7px;
+            border-radius: 6px;
         }
 
         .input-group input {
             width: 100%;
-            padding: 15px;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            font-size: 1.1em;
-            transition: all 0.3s ease;
+            padding: 14px 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-main);
+            background: #FFFDFA;
+            text-align: center;
+            transition: all 0.18s ease;
+        }
+
+        .input-group input::placeholder {
+            color: #B8A798;
+            font-weight: 600;
+            font-size: 1.05rem;
         }
 
         .input-group input:focus {
             outline: none;
-            border-color: #8B4513;
-            box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.1);
+            border-color: var(--wood-800);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(90, 45, 12, 0.14);
         }
 
-        .button-group {
+        /* Adet Satırı */
+        .quantity-row {
+            margin-top: 12px;
             display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--wood-50);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
         }
 
-        .hesapla-btn, .agac-ekle-btn {
-            flex: 1;
-            padding: 18px;
-            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
-            color: white;
-            border: none;
+        .quantity-row label {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 46px;
+            height: 46px;
+            border: 2px solid var(--border);
+            background: white;
+            color: var(--wood-950);
             border-radius: 12px;
-            font-size: 1.2em;
-            font-weight: bold;
+            font-size: 1.5rem;
+            font-weight: 900;
             cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
         }
 
-        .agac-ekle-btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            opacity: 0.6;
+        .qty-btn:active {
+            transform: scale(0.94);
+            background: var(--wood-800);
+            color: white;
+            border-color: var(--wood-800);
         }
 
-        .agac-ekle-btn:not(:disabled) {
-            background: linear-gradient(135deg, #228B22 0%, #32CD32 100%);
+        .qty-input {
+            width: 68px;
+            height: 46px;
+            text-align: center;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: white;
+            color: var(--text-main);
         }
 
-        .hesapla-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(139, 69, 19, 0.3);
+        .qty-input:focus {
+            outline: none;
+            border-color: var(--wood-800);
         }
 
-        .hesapla-btn:active {
-            transform: translateY(0);
-        }
-
+        /* Anlık Sonuç Kartı */
         .sonuc {
-            margin-top: 30px;
-            padding: 25px;
-            background: #f8f9fa;
-            border-radius: 15px;
-            border-left: 5px solid #8B4513;
+            background: var(--wood-50);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px 16px;
+            text-align: center;
+            margin-bottom: 14px;
+            transition: all 0.25s ease;
         }
 
-        .sonuc h3 {
-            color: #8B4513;
-            margin-bottom: 15px;
-            font-size: 1.4em;
+        .sonuc.has-result {
+            background: linear-gradient(180deg, #F0FBF4 0%, #E3F6EA 100%);
+            border-color: var(--green-border);
         }
 
-        .sonuc p {
-            font-size: 1.2em;
-            color: #333;
-            margin-bottom: 10px;
+        .sonuc-etiket {
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
         }
 
-        .formul {
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 1px solid #ddd;
+        .sonuc.has-result .sonuc-etiket {
+            color: var(--green-700);
         }
 
-        .formul small {
-            color: #666;
-            font-style: italic;
+        .sonuc-placeholder {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 8px 0;
         }
 
-        .ornek {
-            background: #e8f5e8;
-            padding: 25px 40px;
-            border-top: 1px solid #ddd;
+        .fiyat-vurgu {
+            font-size: 2.35rem;
+            font-weight: 900;
+            color: var(--green-700);
+            letter-spacing: -0.6px;
+            line-height: 1.1;
         }
 
-        .ornek h4 {
-            color: #2d5a2d;
-            margin-bottom: 10px;
-            font-size: 1.2em;
+        .metrik-satir {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
         }
 
-        .ornek p {
-            color: #555;
+        .metrik-chip {
+            background: white;
+            border: 1px solid var(--green-border);
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--wood-950);
+        }
+
+        .hesap-detay {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--green-border);
+            font-size: 0.88rem;
+            color: var(--text-muted);
             line-height: 1.6;
         }
 
-        .ornek strong {
-            color: #8B4513;
-            font-size: 1.1em;
+        .hesap-detay strong {
+            color: var(--text-main);
         }
 
-        /* Ağaç Listesi Stilleri */
+        /* Ana Aksiyon Butonları */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .agac-ekle-btn {
+            padding: 17px 16px;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 1.12rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+            letter-spacing: 0.4px;
+        }
+
+        .agac-ekle-btn:disabled {
+            background: #D6CBC1;
+            color: #84776C;
+            cursor: not-allowed;
+        }
+
+        .agac-ekle-btn:not(:disabled) {
+            background: linear-gradient(135deg, var(--green-600) 0%, var(--green-500) 100%);
+            box-shadow: 0 8px 18px rgba(24, 130, 75, 0.3);
+        }
+
+        .agac-ekle-btn:not(:disabled):active {
+            transform: scale(0.98);
+        }
+
+        .sifirla-btn {
+            padding: 17px 18px;
+            border: 2px solid var(--border);
+            background: var(--wood-50);
+            color: var(--wood-800);
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .sifirla-btn:active {
+            transform: scale(0.97);
+            background: var(--wood-100);
+        }
+
+        /* Ağaç Listesi Bölümü */
         .agac-listesi {
-            margin-top: 30px;
-            padding: 25px;
-            background: #f0f8f0;
-            border-radius: 15px;
-            border-left: 5px solid #228B22;
+            background: var(--wood-50);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px 14px;
+        }
+
+        .liste-ust {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
         }
 
         .agac-listesi h3 {
-            color: #228B22;
-            margin-bottom: 20px;
-            font-size: 1.4em;
+            font-size: 1.18rem;
+            font-weight: 900;
+            color: var(--wood-950);
+        }
+
+        .liste-sayac {
+            background: var(--wood-800);
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .bos-liste {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 18px 10px;
+            font-size: 0.98rem;
+            font-weight: 600;
         }
 
         .agac-item {
             background: white;
-            padding: 15px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px;
             margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(54, 25, 7, 0.05);
+        }
+
+        .agac-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .agac-etiketler {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .etiket {
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .etiket-tip-yuvarlak {
+            background: #F4E3D1;
+            color: var(--wood-950);
+        }
+
+        .etiket-tip-kare {
+            background: #DCEEFF;
+            color: #134B80;
+        }
+
+        .etiket-tur {
+            background: var(--green-100);
+            color: var(--green-700);
+        }
+
+        .agac-fiyat-satir {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .agac-fiyat {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--green-700);
+        }
+
+        .agac-desi {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--wood-800);
+        }
+
+        .agac-olcu {
+            display: block;
+            margin-top: 4px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .sil-btn {
+            background: var(--red-100);
+            color: var(--red-600);
+            border: 1.5px solid var(--red-border);
+            padding: 11px 14px;
             border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .sil-btn:active {
+            background: var(--red-600);
+            color: white;
+        }
+
+        /* Genel Toplam Kutusu */
+        .toplam-kart {
+            margin-top: 14px;
+            background: linear-gradient(135deg, var(--wood-950) 0%, var(--wood-800) 100%);
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: 18px 16px;
+            text-align: center;
+        }
+
+        .toplam-kart-etiket {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: rgba(255, 255, 255, 0.82);
+        }
+
+        .toplam-tl-buyuk {
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: #9BF0BC;
+            margin: 4px 0 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .toplam-desi-alt {
+            font-size: 1rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.92);
+            margin-bottom: 14px;
+        }
+
+        .toplam-butonlar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .ozet-btn, .temizle-btn {
+            border: none;
+            padding: 13px 10px;
+            border-radius: 12px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .ozet-btn {
+            background: #FFFFFF;
+            color: var(--wood-950);
+        }
+
+        .ozet-btn:active {
+            transform: scale(0.98);
+        }
+
+        .temizle-btn {
+            background: rgba(255, 255, 255, 0.16);
+            color: #FFD5D2;
+            border: 1.5px solid rgba(255, 196, 192, 0.4);
+        }
+
+        .temizle-btn:active {
+            background: var(--red-600);
+            color: white;
+        }
+
+        /* Açılır Örnekler */
+        .ornek-details {
+            border-top: 1px solid var(--border);
+            background: var(--wood-50);
+        }
+
+        .ornek-details summary {
+            padding: 16px 18px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--wood-800);
+            cursor: pointer;
+            list-style: none;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .agac-info {
-            flex: 1;
+        .ornek-details summary::-webkit-details-marker {
+            display: none;
         }
 
-        .agac-info strong {
-            color: #8B4513;
-            font-size: 1.1em;
+        .ornek-details summary::after {
+            content: '▼';
+            font-size: 0.78rem;
+            transition: transform 0.2s ease;
         }
 
-        .agac-info small {
-            color: #666;
+        .ornek-details[open] summary::after {
+            transform: rotate(180deg);
+        }
+
+        .ornek-icerik {
+            padding: 0 18px 18px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .ornek-kart {
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: var(--text-muted);
+        }
+
+        .ornek-kart b {
+            color: var(--wood-950);
             display: block;
-            margin-top: 5px;
+            margin-bottom: 3px;
         }
 
-        .sil-btn {
-            background: #e74c3c;
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.9em;
-            transition: all 0.3s ease;
+        .ornek-kart strong {
+            color: var(--green-700);
         }
 
-        .sil-btn:hover {
-            background: #c0392b;
-        }
-
-        .bos-liste {
-            text-align: center;
-            color: #666;
-            font-style: italic;
-            padding: 20px;
-        }
-
-        .toplam-sonuc {
-            margin-top: 20px;
-            padding: 20px;
-            background: #e8f5e8;
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .toplam-sonuc h4 {
-            color: #228B22;
-            font-size: 1.3em;
-            margin-bottom: 15px;
-        }
-
-        .toplam-sonuc span {
-            color: #8B4513;
-            font-weight: bold;
-        }
-
-        .toplam-butonlar {
-            display: flex;
-            gap: 15px;
+        /* Özet Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(25, 12, 4, 0.65);
+            display: none;
+            align-items: center;
             justify-content: center;
-            flex-wrap: wrap;
+            padding: 14px;
+            z-index: 2000;
         }
 
-        .toplam-hesapla-btn {
-            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            max-width: 480px;
+            width: 100%;
+            max-height: 86vh;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-box h3 {
+            color: var(--wood-950);
+            font-size: 1.25rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .modal-ozet {
+            background: var(--wood-50);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            line-height: 1.55;
+            color: var(--text-main);
+            margin-bottom: 14px;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-copy-btn {
+            background: var(--wood-800);
             color: white;
             border: none;
-            padding: 12px 25px;
-            border-radius: 8px;
+            padding: 14px 10px;
+            border-radius: 12px;
+            font-size: 0.96rem;
+            font-weight: 800;
             cursor: pointer;
-            font-weight: bold;
-            font-size: 1em;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
         }
 
-        .toplam-hesapla-btn:hover {
-            background: linear-gradient(135deg, #2980b9 0%, #1f5f99 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
-        }
-
-        .temizle-btn {
-            background: #e74c3c;
-            color: white;
+        .modal-wa-btn {
+            background: #25D366;
+            color: #0B3B1D;
             border: none;
-            padding: 12px 25px;
-            border-radius: 8px;
+            padding: 14px 10px;
+            border-radius: 12px;
+            font-size: 0.96rem;
+            font-weight: 900;
             cursor: pointer;
-            font-weight: bold;
-            font-size: 1em;
-            transition: all 0.3s ease;
         }
 
-        .temizle-btn:hover {
-            background: #c0392b;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        .modal-close-btn {
+            margin-top: 10px;
+            width: 100%;
+            background: var(--wood-100);
+            color: var(--wood-950);
+            border: none;
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
         }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .container {
-                margin: 10px;
-                border-radius: 15px;
+        @media (max-width: 400px) {
+            .input-group label {
+                font-size: 0.86rem;
             }
-            
-            header {
-                padding: 20px;
-            }
-            
-            header h1 {
-                font-size: 2em;
-            }
-            
-            .calculator, .ornek {
-                padding: 25px;
-            }
-        }
 
-        /* Animasyon efektleri */
-        .calculator {
-            animation: fadeInUp 0.6s ease-out;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
+            .input-group input {
+                padding: 12px 8px;
+                font-size: 1.2rem;
             }
-            to {
-                opacity: 1;
-                transform: translateY(0);
+
+            .fiyat-vurgu {
+                font-size: 2rem;
             }
-        }
-
-        .sonuc {
-            transition: all 0.3s ease;
-        }
-
-        .sonuc.updated {
-            animation: pulse 0.5s ease-in-out;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-            100% { transform: scale(1); }
         }
 
         @keyframes slideIn {
             from {
-                transform: translateX(100%);
+                transform: translateY(-20px);
                 opacity: 0;
             }
             to {
-                transform: translateX(0);
+                transform: translateY(0);
                 opacity: 1;
             }
         }
@@ -377,297 +1035,1353 @@
 <body>
     <div class="container">
         <header>
-            <h1>🪵 Marangoz Desi Hesaplama</h1>
-            <p>Çap × Çap × 785 × Uzunluk formülü ile hesaplama</p>
+            <h1>🪵 Marangoz Desi &amp; Fiyat</h1>
+            <p>Ölçüyü yazın, TL tutarı hemen çıksın</p>
         </header>
 
         <div class="calculator">
-            <div class="input-group">
-                <label for="cap">Çap (cm):</label>
-                <input type="number" id="cap" placeholder="Örn: 30" min="0" step="0.1">
+            <!-- SESLİ HESAPLAMA -->
+            <div class="voice-card">
+                <button type="button" class="voice-btn" id="voice-btn" onclick="sesliBaslatDurdur()">
+                    <span class="voice-icon" id="voice-icon">🎤</span>
+                    <span id="voice-btn-text">SESLİ SÖYLE, HESAPLA</span>
+                </button>
+                <div class="voice-hint">
+                    Örn: "Kavak çap 30 boy 2" • "Çam 25 en 10 boy 3 kalınlık 5"
+                </div>
+                <div class="voice-status" id="voice-status"></div>
             </div>
 
-            <div class="input-group">
-                <label for="uzunluk">Uzunluk (metre):</label>
-                <input type="number" id="uzunluk" placeholder="Örn: 2" min="0" step="0.1">
-            </div>
-
-            <div class="button-group">
-                <button onclick="hesapla()" class="hesapla-btn">Hesapla</button>
-                <button onclick="agacaEkle()" class="agac-ekle-btn" id="agac-ekle-btn" disabled>Ağaca Ekle</button>
-            </div>
-
-            <div class="sonuc" id="sonuc">
-                <h3>Sonuç:</h3>
-                <p id="sonuc-text">Hesaplama için değerleri girin</p>
-                <div class="formul">
-                    <small>Formül: Çap × Çap × 785 × Uzunluk</small>
+            <!-- ADIM 1: Ağaç Şekli -->
+            <div class="block">
+                <div class="step-title">
+                    <span class="step-num">1</span>
+                    <span>Ağaç Şeklini Seç</span>
+                </div>
+                <div class="mode-tabs" role="tablist">
+                    <button type="button" class="mode-tab active" id="tab-yuvarlak" onclick="modSec('yuvarlak')">
+                        <span class="tab-main">🪵 Yuvarlak</span>
+                        <span class="tab-sub">Çap &amp; Uzunluk</span>
+                    </button>
+                    <button type="button" class="mode-tab" id="tab-kare" onclick="modSec('kare')">
+                        <span class="tab-main">📐 Biçilmiş</span>
+                        <span class="tab-sub">En × Boy × Kalınlık</span>
+                    </button>
                 </div>
             </div>
 
+            <!-- ADIM 2: Ağaç Türü -->
+            <div class="block">
+                <div class="step-title">
+                    <span class="step-num">2</span>
+                    <span>Ağaç Türünü Seç</span>
+                </div>
+                <div class="wood-grid">
+                    <button type="button" class="wood-card active" data-wood="kavak" onclick="agacTuruSec('kavak')">
+                        <div class="wood-top">
+                            <span class="wood-name">Kavak</span>
+                            <span class="wood-check">✓</span>
+                        </div>
+                        <span class="wood-price-badge">18 TL</span>
+                    </button>
+
+                    <button type="button" class="wood-card" data-wood="cam-yerli" onclick="agacTuruSec('cam-yerli')">
+                        <div class="wood-top">
+                            <span class="wood-name">Çam Yerli</span>
+                            <span class="wood-check">✓</span>
+                        </div>
+                        <span class="wood-price-badge">18 TL</span>
+                    </button>
+
+                    <button type="button" class="wood-card" data-wood="cam-25" onclick="agacTuruSec('cam-25')">
+                        <div class="wood-top">
+                            <span class="wood-name">Çam</span>
+                            <span class="wood-check">✓</span>
+                        </div>
+                        <span class="wood-price-badge">25 TL</span>
+                    </button>
+
+                    <button type="button" class="wood-card" data-wood="cam-normal" onclick="agacTuruSec('cam-normal')">
+                        <div class="wood-top">
+                            <span class="wood-name">Çam Normal</span>
+                            <span class="wood-check">✓</span>
+                        </div>
+                        <span class="wood-price-badge">30 TL</span>
+                    </button>
+                </div>
+
+                <button type="button" class="custom-price-toggle" id="btn-ozel" onclick="agacTuruSec('ozel')">
+                    <span>✏️ Farklı Fiyat Gir (İsteğe Bağlı)</span>
+                    <span id="ozel-badge">Elle Gir</span>
+                </button>
+
+                <div class="custom-price-box" id="custom-price-wrap">
+                    <div class="input-group">
+                        <label for="ozel-fiyat">
+                            <span>Özel Fiyat</span>
+                            <span class="unit-tag">TL</span>
+                        </label>
+                        <input type="number" id="ozel-fiyat" placeholder="Örn: 22" min="0" step="any" inputmode="decimal" oninput="ozelFiyatGuncelle()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADIM 3: Ölçüler -->
+            <div class="block">
+                <div class="step-title">
+                    <span class="step-num">3</span>
+                    <span>Ölçüleri Yaz</span>
+                </div>
+
+                <!-- Yuvarlak Ölçüleri -->
+                <div class="mode-panel active" id="panel-yuvarlak">
+                    <div class="inputs-grid">
+                        <div class="input-group">
+                            <label for="cap">
+                                <span>Çap</span>
+                                <span class="unit-tag">cm</span>
+                            </label>
+                            <input type="number" id="cap" placeholder="30" min="0" step="any" inputmode="decimal">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="uzunluk">
+                                <span>Uzunluk</span>
+                                <span class="unit-tag">metre</span>
+                            </label>
+                            <input type="number" id="uzunluk" placeholder="2" min="0" step="any" inputmode="decimal">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Biçilmiş / Kare Ölçüleri -->
+                <div class="mode-panel" id="panel-kare">
+                    <div class="inputs-grid three-col">
+                        <div class="input-group">
+                            <label for="en">
+                                <span>En</span>
+                                <span class="unit-tag">cm</span>
+                            </label>
+                            <input type="number" id="en" placeholder="10" min="0" step="any" inputmode="decimal">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="boy">
+                                <span>Boy</span>
+                                <span class="unit-tag">m</span>
+                            </label>
+                            <input type="number" id="boy" placeholder="3" min="0" step="any" inputmode="decimal">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="kalinlik">
+                                <span>Kalınlık</span>
+                                <span class="unit-tag">cm</span>
+                            </label>
+                            <input type="number" id="kalinlik" placeholder="5" min="0" step="any" inputmode="decimal">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Adet -->
+                <div class="quantity-row">
+                    <label for="adet">Adet (Kaç tane?):</label>
+                    <div class="qty-controls">
+                        <button type="button" class="qty-btn" onclick="adetDegistir(-1)" aria-label="Azalt">−</button>
+                        <input type="number" id="adet" class="qty-input" value="1" min="1" step="1" inputmode="numeric">
+                        <button type="button" class="qty-btn" onclick="adetDegistir(1)" aria-label="Artır">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Anlık Sonuç -->
+            <div class="sonuc" id="sonuc">
+                <div class="sonuc-etiket">Hesaplanan Tutar</div>
+                <div id="sonuc-text">
+                    <p class="sonuc-placeholder">Ölçüleri yazdığınızda fiyat burada anında görünür</p>
+                </div>
+            </div>
+
+            <!-- Listeye Ekle / Sıfırla -->
+            <div class="action-row">
+                <button type="button" onclick="agacaEkle()" class="agac-ekle-btn" id="agac-ekle-btn" disabled>
+                    ➕ LİSTEYE EKLE
+                </button>
+                <button type="button" onclick="olculeriSifirla()" class="sifirla-btn">
+                    ↺ Sıfırla
+                </button>
+            </div>
+
+            <!-- Ağaç Listesi -->
             <div class="agac-listesi" id="agac-listesi">
-                <h3>🌳 Ağaç Listesi</h3>
+                <div class="liste-ust">
+                    <h3>🌳 Eklenen Ağaçlar</h3>
+                    <span class="liste-sayac" id="liste-sayac">0 parça</span>
+                </div>
+
                 <div id="agac-items">
                     <p class="bos-liste">Henüz ağaç eklenmedi</p>
                 </div>
-                <div class="toplam-sonuc" id="toplam-sonuc">
-                    <h4>Toplam Desi: <span id="toplam-deger">0 mm³</span></h4>
+
+                <div class="toplam-kart">
+                    <div class="toplam-kart-etiket">Genel Toplam</div>
+                    <div class="toplam-tl-buyuk" id="toplam-tl">0,00 TL</div>
+                    <div class="toplam-desi-alt" id="toplam-desi">Toplam: 0 desi</div>
                     <div class="toplam-butonlar">
-                        <button onclick="toplamHesapla()" class="toplam-hesapla-btn">Toplam Hesapla</button>
-                        <button onclick="listeTemizle()" class="temizle-btn">Listeyi Temizle</button>
+                        <button type="button" onclick="toplamHesapla()" class="ozet-btn">📋 Özet / Paylaş</button>
+                        <button type="button" onclick="listeTemizle()" class="temizle-btn">🗑️ Listeyi Sil</button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="ornek">
-            <h4>Örnek Hesaplama:</h4>
-            <p>30 cm çap, 2 metre uzunluk:<br>
-            30 × 30 × 785 × 2 = <strong>1,413,000 mm³</strong></p>
+        <!-- Açılır Örnekler -->
+        <details class="ornek-details">
+            <summary>💡 Örnek Hesaplamaları Gör</summary>
+            <div class="ornek-icerik">
+                <div class="ornek-kart">
+                    <b>🪵 Yuvarlak Ağaç (Kavak — 18 TL)</b>
+                    Çap: 30 cm, Uzunluk: 2 m<br>
+                    30 × 30 × 785 × 2 = 1.413.000 (141,3 desi)<br>
+                    1.413 × 18 = 25.434 → bir sıfır silinir = <strong>2.543,40 TL</strong>
+                </div>
+                <div class="ornek-kart">
+                    <b>📐 Biçilmiş Ağaç (Çam — 25 TL)</b>
+                    En: 10 cm, Boy: 3 m, Kalınlık: 5 cm<br>
+                    10 × 3 × 5 = 150 (15 desi)<br>
+                    150 × 25 = 3.750 → bir sıfır silinir = <strong>375,00 TL</strong>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- Özet & Paylaş Modal -->
+    <div class="modal-backdrop" id="ozet-modal" onclick="modalDisTikla(event)">
+        <div class="modal-box">
+            <h3>📋 Hesap Özeti</h3>
+            <div class="modal-ozet" id="modal-ozet-metin"></div>
+            <div class="modal-actions">
+                <button type="button" class="modal-copy-btn" onclick="ozetKopyala()">📋 Kopyala</button>
+                <button type="button" class="modal-wa-btn" onclick="whatsappPaylas()">💬 WhatsApp</button>
+            </div>
+            <button type="button" class="modal-close-btn" onclick="modalKapat()">Kapat</button>
         </div>
     </div>
 
     <script>
-        // Ağaç listesi için global değişken
+        const STORAGE_KEY = 'marangoz_agac_listesi_v2';
+
+        const AGAC_TURLERI = {
+            'kavak': { ad: 'Kavak', fiyat: 18 },
+            'cam-yerli': { ad: 'Çam Yerli', fiyat: 18 },
+            'cam-25': { ad: 'Çam (25 TL)', fiyat: 25 },
+            'cam-normal': { ad: 'Çam Normal', fiyat: 30 },
+            'ozel': { ad: 'Özel Fiyat', fiyat: 0 }
+        };
+
+        let aktifMod = 'yuvarlak';
+        let aktifAgacTuru = 'kavak';
         let agacListesi = [];
         let sonHesaplama = null;
+        let sonOzetMetni = '';
 
-        function hesapla() {
-            console.log('Hesapla fonksiyonu çalıştı'); // Debug için
-            
-            // Input değerlerini al
-            const cap = parseFloat(document.getElementById('cap').value);
-            const uzunluk = parseFloat(document.getElementById('uzunluk').value);
-            
-            // Sonuç elementlerini al
+        function sayiFormatla(deger, maxOndalik = 2) {
+            return deger.toLocaleString('tr-TR', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: maxOndalik
+            });
+        }
+
+        function tlFormatla(deger) {
+            return deger.toLocaleString('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' TL';
+        }
+
+        function birimFiyatAl() {
+            if (aktifAgacTuru === 'ozel') {
+                const ozelVal = parseFloat(document.getElementById('ozel-fiyat').value);
+                return isNaN(ozelVal) || ozelVal <= 0 ? 0 : ozelVal;
+            }
+            return AGAC_TURLERI[aktifAgacTuru].fiyat;
+        }
+
+        function modSec(mod) {
+            aktifMod = mod;
+            document.getElementById('tab-yuvarlak').classList.toggle('active', mod === 'yuvarlak');
+            document.getElementById('tab-kare').classList.toggle('active', mod === 'kare');
+            document.getElementById('panel-yuvarlak').classList.toggle('active', mod === 'yuvarlak');
+            document.getElementById('panel-kare').classList.toggle('active', mod === 'kare');
+
+            hesapla();
+        }
+
+        function agacTuruSec(tur) {
+            aktifAgacTuru = tur;
+
+            document.querySelectorAll('.wood-card').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.wood === tur);
+            });
+
+            const btnOzel = document.getElementById('btn-ozel');
+            const customWrap = document.getElementById('custom-price-wrap');
+            const ozelSecili = tur === 'ozel';
+
+            btnOzel.classList.toggle('active', ozelSecili);
+            customWrap.classList.toggle('visible', ozelSecili);
+
+            if (ozelSecili) {
+                document.getElementById('ozel-fiyat').focus();
+                ozelFiyatGuncelle();
+            } else {
+                hesapla();
+            }
+        }
+
+        function ozelFiyatGuncelle() {
+            const val = parseFloat(document.getElementById('ozel-fiyat').value);
+            const badge = document.getElementById('ozel-badge');
+            badge.textContent = (!isNaN(val) && val > 0) ? `${sayiFormatla(val)} TL` : 'Elle Gir';
+            hesapla();
+        }
+
+        function adetDegistir(fark) {
+            const adetInput = document.getElementById('adet');
+            let mevcut = parseInt(adetInput.value, 10);
+            if (isNaN(mevcut) || mevcut < 1) mevcut = 1;
+            adetInput.value = Math.max(1, mevcut + fark);
+            hesapla();
+        }
+
+        function olculeriSifirla() {
+            document.getElementById('cap').value = '';
+            document.getElementById('uzunluk').value = '';
+            document.getElementById('en').value = '';
+            document.getElementById('boy').value = '';
+            document.getElementById('kalinlik').value = '';
+            document.getElementById('adet').value = '1';
+            hesapla();
+
+            if (aktifMod === 'yuvarlak') {
+                document.getElementById('cap').focus();
+            } else {
+                document.getElementById('en').focus();
+            }
+        }
+
+        function sonucuBosalt(mesaj) {
             const sonucDiv = document.getElementById('sonuc');
             const sonucText = document.getElementById('sonuc-text');
             const agacEkleBtn = document.getElementById('agac-ekle-btn');
-            
-            // Değer kontrolü
-            if (isNaN(cap) || isNaN(uzunluk) || cap <= 0 || uzunluk <= 0) {
-                sonucText.innerHTML = '<span style="color: #e74c3c;">⚠️ Lütfen geçerli değerler girin!</span>';
-                sonucDiv.classList.remove('updated');
-                agacEkleBtn.disabled = true;
-                sonHesaplama = null;
+
+            sonucDiv.classList.remove('has-result');
+            sonucText.innerHTML = `<p class="sonuc-placeholder">${mesaj}</p>`;
+            agacEkleBtn.disabled = true;
+            sonHesaplama = null;
+        }
+
+        function hesapla() {
+            const sonucDiv = document.getElementById('sonuc');
+            const sonucText = document.getElementById('sonuc-text');
+            const agacEkleBtn = document.getElementById('agac-ekle-btn');
+
+            const birimFiyat = birimFiyatAl();
+            if (birimFiyat <= 0) {
+                sonucuBosalt('Lütfen geçerli bir TL fiyatı girin');
                 return;
             }
-            
-            // Hesaplama: Çap × Çap × 785 × Uzunluk
-            const sabitSayi = 785;
-            const sonuc = cap * cap * sabitSayi * uzunluk;
-            
-            // Sonucu kaydet
+
+            const adetInput = document.getElementById('adet');
+            let adet = parseInt(adetInput.value, 10);
+            if (isNaN(adet) || adet < 1) {
+                adet = 1;
+                if (adetInput.value !== '') {
+                    adetInput.value = '1';
+                }
+            }
+
+            const agacTurAdi = AGAC_TURLERI[aktifAgacTuru].ad;
+            let onluCarpim = 0;
+            let birimDesi = 0;
+            let olcuMetni = '';
+            let detaySatiri = '';
+
+            if (aktifMod === 'yuvarlak') {
+                const capStr = document.getElementById('cap').value;
+                const uzunlukStr = document.getElementById('uzunluk').value;
+                const cap = parseFloat(capStr);
+                const uzunluk = parseFloat(uzunlukStr);
+
+                if (capStr === '' || uzunlukStr === '') {
+                    sonucuBosalt('Çap ve Uzunluk yazdığınızda fiyat hemen çıkar');
+                    return;
+                }
+
+                if (isNaN(cap) || isNaN(uzunluk) || cap <= 0 || uzunluk <= 0) {
+                    sonucuBosalt('⚠️ Çap ve Uzunluk 0’dan büyük olmalıdır');
+                    return;
+                }
+
+                const hamSistem = cap * cap * 785 * uzunluk;
+                onluCarpim = cap * cap * 0.785 * uzunluk;
+                birimDesi = onluCarpim / 10;
+
+                const birimHamTL = onluCarpim * birimFiyat;
+                const birimTutar = birimHamTL / 10;
+
+                olcuMetni = `Çap: ${sayiFormatla(cap)} cm, Uzunluk: ${sayiFormatla(uzunluk)} m`;
+                detaySatiri = `
+                    <div>${sayiFormatla(cap)} × ${sayiFormatla(cap)} × 785 × ${sayiFormatla(uzunluk)} = <strong>${sayiFormatla(hamSistem, 0)}</strong></div>
+                    <div>${sayiFormatla(onluCarpim, 2)} × ${sayiFormatla(birimFiyat)} TL ÷ 10 = <strong>${tlFormatla(birimTutar)}</strong></div>
+                `;
+            } else {
+                const enStr = document.getElementById('en').value;
+                const boyStr = document.getElementById('boy').value;
+                const kalinlikStr = document.getElementById('kalinlik').value;
+
+                const en = parseFloat(enStr);
+                const boy = parseFloat(boyStr);
+                const kalinlik = parseFloat(kalinlikStr);
+
+                if (enStr === '' || boyStr === '' || kalinlikStr === '') {
+                    sonucuBosalt('En, Boy ve Kalınlık yazdığınızda fiyat hemen çıkar');
+                    return;
+                }
+
+                if (isNaN(en) || isNaN(boy) || isNaN(kalinlik) || en <= 0 || boy <= 0 || kalinlik <= 0) {
+                    sonucuBosalt('⚠️ Tüm ölçüler 0’dan büyük olmalıdır');
+                    return;
+                }
+
+                onluCarpim = en * boy * kalinlik;
+                birimDesi = onluCarpim / 10;
+
+                const birimHamTL = onluCarpim * birimFiyat;
+                const birimTutar = birimHamTL / 10;
+
+                olcuMetni = `${sayiFormatla(en)} cm × ${sayiFormatla(boy)} m × ${sayiFormatla(kalinlik)} cm`;
+                detaySatiri = `
+                    <div>${sayiFormatla(en)} × ${sayiFormatla(boy)} × ${sayiFormatla(kalinlik)} = <strong>${sayiFormatla(onluCarpim, 2)}</strong></div>
+                    <div>${sayiFormatla(onluCarpim, 2)} × ${sayiFormatla(birimFiyat)} TL ÷ 10 = <strong>${tlFormatla(birimTutar)}</strong></div>
+                `;
+            }
+
+            const birimTutar = (onluCarpim * birimFiyat) / 10;
+            const toplamDesi = birimDesi * adet;
+            const toplamTutar = birimTutar * adet;
+
             sonHesaplama = {
-                cap: cap,
-                uzunluk: uzunluk,
-                sonuc: sonuc
+                mod: aktifMod,
+                modAdi: aktifMod === 'yuvarlak' ? 'Yuvarlak' : 'Biçilmiş',
+                agacTuru: aktifAgacTuru,
+                agacTurAdi: agacTurAdi,
+                birimFiyat: birimFiyat,
+                adet: adet,
+                olcuMetni: olcuMetni,
+                birimDesi: birimDesi,
+                toplamDesi: toplamDesi,
+                birimTutar: birimTutar,
+                toplamTutar: toplamTutar
             };
-            
-            // Sonucu formatla
-            const formatlıSonuc = sonuc.toLocaleString('tr-TR');
-            
-            // Hesaplama detaylarını göster
-            const hesaplamaDetay = `
-                <strong style="color: #8B4513; font-size: 1.3em;">${formatlıSonuc} mm³</strong><br>
-                <small style="color: #666; margin-top: 10px; display: block;">
-                    Hesaplama: ${cap} × ${cap} × ${sabitSayi} × ${uzunluk} = ${formatlıSonuc}
-                </small>
+
+            const adetSatiri = adet > 1
+                ? `<div>${adet} adet toplamı: <strong>${tlFormatla(toplamTutar)}</strong></div>`
+                : '';
+
+            sonucDiv.classList.add('has-result');
+            sonucText.innerHTML = `
+                <div class="fiyat-vurgu">${tlFormatla(toplamTutar)}</div>
+                <div class="metrik-satir">
+                    <span class="metrik-chip">📏 ${sayiFormatla(toplamDesi, 2)} desi</span>
+                    <span class="metrik-chip">🌲 ${agacTurAdi} • ${sayiFormatla(birimFiyat)} TL</span>
+                    ${adet > 1 ? `<span class="metrik-chip">🔢 ${adet} adet</span>` : ''}
+                </div>
+                <div class="hesap-detay">
+                    ${detaySatiri}
+                    ${adetSatiri}
+                </div>
             `;
-            
-            sonucText.innerHTML = hesaplamaDetay;
-            
-            // Ağaca ekle butonunu aktif et
+
             agacEkleBtn.disabled = false;
-            
-            // Animasyon efekti
-            sonucDiv.classList.add('updated');
-            setTimeout(() => {
-                sonucDiv.classList.remove('updated');
-            }, 500);
         }
 
         function agacaEkle() {
             if (!sonHesaplama) {
-                alert('Önce bir hesaplama yapın!');
+                showNotification('Önce ölçüleri girin!', '#C9352B');
                 return;
             }
-            
-            // Ağacı listeye ekle
-            const agacNo = agacListesi.length + 1;
+
             const yeniAgac = {
-                id: Date.now(), // Benzersiz ID
-                no: agacNo,
-                cap: sonHesaplama.cap,
-                uzunluk: sonHesaplama.uzunluk,
-                desi: sonHesaplama.sonuc
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                no: agacListesi.length + 1,
+                ...sonHesaplama
             };
-            
+
             agacListesi.push(yeniAgac);
-            
-            // Listeyi güncelle
+            listeyiKaydet();
             agacListesiniGuncelle();
-            
-            // Input alanlarını temizle
-            document.getElementById('cap').value = '';
-            document.getElementById('uzunluk').value = '';
-            document.getElementById('sonuc-text').innerHTML = 'Hesaplama için değerleri girin';
-            document.getElementById('agac-ekle-btn').disabled = true;
-            sonHesaplama = null;
-            
-            // Başarı mesajı
-            showNotification('Ağaç başarıyla eklendi! 🌳');
+            olculeriSifirla();
+            showNotification('Listeye eklendi ✓');
         }
 
         function agacListesiniGuncelle() {
             const agacItems = document.getElementById('agac-items');
-            
+            const sayac = document.getElementById('liste-sayac');
+
             if (agacListesi.length === 0) {
                 agacItems.innerHTML = '<p class="bos-liste">Henüz ağaç eklenmedi</p>';
-                document.getElementById('toplam-deger').textContent = '0 mm³';
+                document.getElementById('toplam-desi').textContent = 'Toplam: 0 desi';
+                document.getElementById('toplam-tl').textContent = '0,00 TL';
+                sayac.textContent = '0 parça';
                 return;
             }
-            
-            // Liste HTML'ini oluştur
+
             let listHTML = '';
-            let toplam = 0;
-            
+            let toplamDesi = 0;
+            let toplamTL = 0;
+            let toplamAdet = 0;
+
             agacListesi.forEach(agac => {
-                toplam += agac.desi;
-                const formatlıDesi = agac.desi.toLocaleString('tr-TR');
-                
+                toplamDesi += agac.toplamDesi;
+                toplamTL += agac.toplamTutar;
+                toplamAdet += agac.adet;
+
+                const tipClass = agac.mod === 'yuvarlak' ? 'etiket-tip-yuvarlak' : 'etiket-tip-kare';
+                const adetEtiketi = agac.adet > 1 ? ` • ${agac.adet} adet` : '';
+
                 listHTML += `
                     <div class="agac-item">
                         <div class="agac-info">
-                            <strong>Ağaç ${agac.no}: ${formatlıDesi} mm³</strong>
-                            <small>Çap: ${agac.cap}cm, Uzunluk: ${agac.uzunluk}m</small>
+                            <div class="agac-etiketler">
+                                <span class="etiket ${tipClass}">#${agac.no} ${agac.modAdi}</span>
+                                <span class="etiket etiket-tur">${agac.agacTurAdi} (${sayiFormatla(agac.birimFiyat)} TL)</span>
+                            </div>
+                            <div class="agac-fiyat-satir">
+                                <span class="agac-fiyat">${tlFormatla(agac.toplamTutar)}</span>
+                                <span class="agac-desi">(${sayiFormatla(agac.toplamDesi, 2)} desi)</span>
+                            </div>
+                            <span class="agac-olcu">${agac.olcuMetni}${adetEtiketi}</span>
                         </div>
-                        <button onclick="agacSil(${agac.id})" class="sil-btn">Sil</button>
+                        <button type="button" onclick="agacSil(${agac.id})" class="sil-btn">Sil</button>
                     </div>
                 `;
             });
-            
+
+            const toplamM3 = toplamDesi / 1000;
             agacItems.innerHTML = listHTML;
-            
-            // Toplam desiyi güncelle
-            const toplamFormatli = toplam.toLocaleString('tr-TR');
-            document.getElementById('toplam-deger').textContent = toplamFormatli + ' mm³';
+            document.getElementById('toplam-tl').textContent = tlFormatla(toplamTL);
+            document.getElementById('toplam-desi').textContent =
+                `Toplam: ${sayiFormatla(toplamDesi, 2)} desi (${sayiFormatla(toplamM3, 3)} m³)`;
+            sayac.textContent = `${toplamAdet} parça`;
         }
 
         function agacSil(id) {
-            // Ağacı listeden çıkar
             agacListesi = agacListesi.filter(agac => agac.id !== id);
-            
-            // Numaraları yeniden düzenle
             agacListesi.forEach((agac, index) => {
                 agac.no = index + 1;
             });
-            
-            // Listeyi güncelle
+
+            listeyiKaydet();
             agacListesiniGuncelle();
-            
-            showNotification('Ağaç silindi! 🗑️');
+            showNotification('Kayıt silindi', '#5A2D0C');
         }
 
         function toplamHesapla() {
             if (agacListesi.length === 0) {
-                alert('Hesaplanacak ağaç yok!');
+                showNotification('Listede henüz ağaç yok!', '#C9352B');
                 return;
             }
-            
-            let toplam = 0;
-            let detaylar = '';
-            
-            agacListesi.forEach((agac, index) => {
-                toplam += agac.desi;
-                const formatlıDesi = agac.desi.toLocaleString('tr-TR');
-                detaylar += `Ağaç ${agac.no}: ${formatlıDesi} mm³\n`;
+
+            let toplamDesi = 0;
+            let toplamTL = 0;
+            let toplamAdet = 0;
+            let satirlar = [];
+
+            agacListesi.forEach(agac => {
+                toplamDesi += agac.toplamDesi;
+                toplamTL += agac.toplamTutar;
+                toplamAdet += agac.adet;
+
+                const adetYazi = agac.adet > 1 ? ` × ${agac.adet} adet` : '';
+                satirlar.push(
+                    `${agac.no}) ${agac.modAdi} - ${agac.agacTurAdi} (${sayiFormatla(agac.birimFiyat)} TL)\n` +
+                    `   ${agac.olcuMetni}${adetYazi}\n` +
+                    `   Desi: ${sayiFormatla(agac.toplamDesi, 2)} | Tutar: ${tlFormatla(agac.toplamTutar)}`
+                );
             });
-            
-            const toplamFormatli = toplam.toLocaleString('tr-TR');
-            
-            // Detaylı sonuç göster
-            const mesaj = `🌳 TOPLAM DESİ HESAPLAMA\n\n${detaylar}\n` +
-                         `📊 TOPLAM: ${toplamFormatli} mm³\n` +
-                         `📈 Ağaç Sayısı: ${agacListesi.length} adet`;
-            
-            alert(mesaj);
-            
-            // Başarı bildirimi
-            showNotification(`Toplam: ${toplamFormatli} mm³ 📊`);
-            
-            // Toplam değeri vurgula
-            const toplamElement = document.getElementById('toplam-deger');
-            toplamElement.style.animation = 'none';
-            setTimeout(() => {
-                toplamElement.style.animation = 'pulse 0.8s ease-in-out';
-            }, 10);
+
+            const m3 = toplamDesi / 1000;
+            sonOzetMetni =
+                `🪵 MARANGOZ HESAP ÖZETİ\n` +
+                `──────────────────────────\n` +
+                satirlar.join('\n\n') +
+                `\n──────────────────────────\n` +
+                `Toplam Parça : ${toplamAdet} adet\n` +
+                `Toplam Desi  : ${sayiFormatla(toplamDesi, 2)} desi (${sayiFormatla(m3, 3)} m³)\n` +
+                `GENEL TOPLAM : ${tlFormatla(toplamTL)}`;
+
+            document.getElementById('modal-ozet-metin').textContent = sonOzetMetni;
+            document.getElementById('ozet-modal').classList.add('open');
+        }
+
+        function modalKapat() {
+            document.getElementById('ozet-modal').classList.remove('open');
+        }
+
+        function modalDisTikla(e) {
+            if (e.target.id === 'ozet-modal') {
+                modalKapat();
+            }
+        }
+
+        function ozetKopyala() {
+            if (!sonOzetMetni) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(sonOzetMetni)
+                    .then(() => showNotification('Özet kopyalandı ✓'))
+                    .catch(() => fallbackKopyala(sonOzetMetni));
+            } else {
+                fallbackKopyala(sonOzetMetni);
+            }
+        }
+
+        function whatsappPaylas() {
+            if (!sonOzetMetni) return;
+            const url = 'https://wa.me/?text=' + encodeURIComponent(sonOzetMetni);
+            window.open(url, '_blank');
+        }
+
+        function fallbackKopyala(metin) {
+            const ta = document.createElement('textarea');
+            ta.value = metin;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showNotification('Özet kopyalandı ✓');
         }
 
         function listeTemizle() {
             if (agacListesi.length === 0) {
-                alert('Liste zaten boş!');
+                showNotification('Liste zaten boş!', '#5A2D0C');
                 return;
             }
-            
-            if (confirm('Tüm ağaçları silmek istediğinizden emin misiniz?')) {
+
+            if (confirm('Tüm eklenen ağaçları silmek istiyor musunuz?')) {
                 agacListesi = [];
+                listeyiKaydet();
                 agacListesiniGuncelle();
-                showNotification('Liste temizlendi! 🧹');
+                showNotification('Liste temizlendi', '#5A2D0C');
             }
         }
 
-        function showNotification(message) {
-            // Basit bildirim göster
+        function listeyiKaydet() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(agacListesi));
+            } catch (err) {
+                console.warn('Liste kaydedilemedi:', err);
+            }
+        }
+
+        function listeyiYukle() {
+            try {
+                const kayitli = localStorage.getItem(STORAGE_KEY);
+                if (kayitli) {
+                    const parsed = JSON.parse(kayitli);
+                    if (Array.isArray(parsed)) {
+                        agacListesi = parsed;
+                        agacListesiniGuncelle();
+                    }
+                }
+            } catch (err) {
+                console.warn('Liste okunamadı:', err);
+            }
+        }
+
+        function showNotification(message, bgColor = '#18824B') {
             const notification = document.createElement('div');
             notification.style.cssText = `
                 position: fixed;
-                top: 20px;
-                right: 20px;
-                background: #4CAF50;
+                top: 16px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${bgColor};
                 color: white;
-                padding: 15px 20px;
-                border-radius: 8px;
-                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-                z-index: 1000;
-                font-weight: bold;
-                animation: slideIn 0.3s ease-out;
+                padding: 13px 22px;
+                border-radius: 999px;
+                box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+                z-index: 3000;
+                font-weight: 800;
+                font-size: 0.98rem;
+                white-space: nowrap;
+                animation: slideIn 0.2s ease-out;
             `;
-            
             notification.textContent = message;
             document.body.appendChild(notification);
-            
-            // 3 saniye sonra kaldır
+
             setTimeout(() => {
                 notification.remove();
-            }, 3000);
+            }, 2200);
         }
 
-        // Enter tuşu ile hesaplama
         document.addEventListener('DOMContentLoaded', function() {
+            listeyiYukle();
+
             const inputs = document.querySelectorAll('input[type="number"]');
-            
             inputs.forEach(input => {
-                input.addEventListener('keypress', function(e) {
-                    if (e.key === 'Enter') {
+                input.addEventListener('input', function() {
+                    if (input.id !== 'ozel-fiyat') {
                         hesapla();
                     }
                 });
+
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (input.id === 'cap') {
+                            document.getElementById('uzunluk').focus();
+                            return;
+                        }
+                        if (input.id === 'en') {
+                            document.getElementById('boy').focus();
+                            return;
+                        }
+                        if (input.id === 'boy') {
+                            document.getElementById('kalinlik').focus();
+                            return;
+                        }
+                        hesapla();
+                        if (sonHesaplama) {
+                            agacaEkle();
+                        }
+                    }
+                });
             });
-            
-            console.log('Sayfa yüklendi, event listener\'lar eklendi');
-            
-            // Service Worker kaydı
+
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('./sw.js')
-                    .then(function(registration) {
-                        console.log('Service Worker kayıtlı:', registration.scope);
-                    })
-                    .catch(function(error) {
-                        console.log('Service Worker kayıt hatası:', error);
-                    });
+                    .then(reg => console.log('Service Worker kayıtlı:', reg.scope))
+                    .catch(err => console.log('Service Worker kayıt hatası:', err));
             }
         });
+
+        // =====================================================
+        // SESLİ HESAPLAMA (Türkçe + "ııı / eee / şey" filtreli)
+        // =====================================================
+        let sesTanima = null;
+        let dinleniyor = false;
+
+        const BIRLER = {
+            'sıfır': 0, 'bir': 1, 'iki': 2, 'üç': 3, 'dört': 4,
+            'beş': 5, 'altı': 6, 'yedi': 7, 'sekiz': 8, 'dokuz': 9
+        };
+        const ONLAR = {
+            'on': 10, 'yirmi': 20, 'otuz': 30, 'kırk': 40, 'elli': 50,
+            'altmış': 60, 'yetmiş': 70, 'seksen': 80, 'doksan': 90
+        };
+
+        const DOLGU_KELIMELER = new Set([
+            'şey', 'yani', 'işte', 'hani', 'falan', 'filan', 'şimdi',
+            'bakalım', 'ya', 'yahu', 'dur', 'efendim', 'tamam', 'evet',
+            'olsun', 'olacak', 'olur', 'abi', 'abim', 'oğlum', 'kardeşim',
+            'böyle', 'şöyle', 'mesela', 'galiba', 'sanki', 'hadi', 'peki',
+            'de', 'da', 've', 'ile', 'ki', 'ama', 'fakat', 'bi', 'he', 'ha',
+            'hı', 'hım', 'hmm', 'mm', 'mmm', 'ee', 'eee', 'aa', 'aaa',
+            'öö', 'ööö', 'uu', 'uuu', 'ı', 'ıı', 'ııı', 'ıııı'
+        ]);
+
+        function dolguMu(kelime) {
+            if (!kelime) return true;
+            if (DOLGU_KELIMELER.has(kelime)) return true;
+            // Uzatılmış ıııı, eeee, aaaa, öööö, uuuu, hııı, hmmm, mmmm
+            if (/^(?:ı+|e+|a+|ö+|u+|o+|ü+|i+|hı+|hım+|hm+|m+|ş+)$/.test(kelime)) {
+                return true;
+            }
+            return false;
+        }
+
+        function turkceSayilariCevir(tokenler) {
+            const cikti = [];
+            let i = 0;
+
+            while (i < tokenler.length) {
+                const t = tokenler[i];
+
+                // Ayırıcılar doğrudan geçer
+                if (t === '|') {
+                    cikti.push('|');
+                    i++;
+                    continue;
+                }
+
+                // "yarım" = 0.5
+                if (t === 'yarım') {
+                    cikti.push('0.5');
+                    i++;
+                    continue;
+                }
+
+                // Rakamla başlayan token (örn: "30", "2.5", "25lik")
+                const rakamEslesme = t.match(/^(\d+(?:\.\d+)?)(lik|lık|luk|lük)?$/);
+                if (rakamEslesme) {
+                    let sayi = parseFloat(rakamEslesme[1]);
+                    const ek = rakamEslesme[2] || '';
+
+                    // Sonrasında "buçuk" varsa (+0.5)
+                    if (!ek && i + 1 < tokenler.length && tokenler[i + 1] === 'buçuk') {
+                        sayi += 0.5;
+                        i += 2;
+                        cikti.push(String(sayi));
+                        continue;
+                    }
+
+                    // Sonrasında "virgül / nokta" + sayı varsa (örn: "2 virgül 5")
+                    if (!ek && i + 2 < tokenler.length && (tokenler[i + 1] === 'virgül' || tokenler[i + 1] === 'nokta')) {
+                        const ondalikParca = tekSayiOku(tokenler, i + 2);
+                        if (ondalikParca) {
+                            const tam = Math.floor(sayi);
+                            const birlesik = parseFloat(`${tam}.${ondalikParca.deger}`);
+                            cikti.push(String(birlesik));
+                            i = ondalikParca.sonrakiIndex;
+                            continue;
+                        }
+                    }
+
+                    cikti.push(ek ? `${sayi}${ek}` : String(sayi));
+                    i++;
+                    continue;
+                }
+
+                // Yazıyla Türkçe sayı (örn: "yirmi beş", "iki buçuk", "yüz yirmi", "otuzluk")
+                const okunan = tekSayiOku(tokenler, i);
+                if (okunan) {
+                    let sayi = okunan.deger;
+                    let sonraki = okunan.sonrakiIndex;
+                    const ek = okunan.ek || '';
+
+                    if (!ek && sonraki < tokenler.length && tokenler[sonraki] === 'buçuk') {
+                        sayi += 0.5;
+                        sonraki++;
+                    } else if (!ek && sonraki + 1 < tokenler.length &&
+                        (tokenler[sonraki] === 'virgül' || tokenler[sonraki] === 'nokta')) {
+                        const ondalikParca = tekSayiOku(tokenler, sonraki + 1);
+                        if (ondalikParca) {
+                            sayi = parseFloat(`${sayi}.${ondalikParca.deger}`);
+                            sonraki = ondalikParca.sonrakiIndex;
+                        }
+                    }
+
+                    cikti.push(ek ? `${sayi}${ek}` : String(sayi));
+                    i = sonraki;
+                    continue;
+                }
+
+                cikti.push(t);
+                i++;
+            }
+
+            return cikti;
+        }
+
+        function tekSayiOku(tokenler, baslangic) {
+            let i = baslangic;
+            let toplam = 0;
+            let okundu = false;
+            let yuzOkundu = false;
+            let onOkundu = false;
+            let birOkundu = false;
+            let ek = '';
+
+            while (i < tokenler.length) {
+                const ham = tokenler[i];
+                if (ham === '|') break;
+
+                // Doğrudan rakam geldiyse (sadece başlangıçta kabul et)
+                if (!okundu && /^\d+$/.test(ham)) {
+                    return { deger: parseInt(ham, 10), sonrakiIndex: i + 1, ek: '' };
+                }
+
+                const parca = ham.match(/^([a-zçğıöşü]+?)(lik|lık|luk|lük)?$/);
+                const kok = parca ? parca[1] : ham;
+                const sonEk = (parca && parca[2]) ? parca[2] : '';
+
+                if (kok === 'yüz' && !yuzOkundu && !onOkundu) {
+                    toplam = (birOkundu ? toplam : 1) * 100;
+                    yuzOkundu = true;
+                    birOkundu = false;
+                    okundu = true;
+                    i++;
+                    if (sonEk) { ek = sonEk; break; }
+                } else if (kok in ONLAR && !onOkundu && !birOkundu) {
+                    toplam += ONLAR[kok];
+                    onOkundu = true;
+                    okundu = true;
+                    i++;
+                    if (sonEk) { ek = sonEk; break; }
+                } else if (kok in BIRLER && !birOkundu) {
+                    toplam += BIRLER[kok];
+                    birOkundu = true;
+                    okundu = true;
+                    i++;
+                    if (sonEk) { ek = sonEk; break; }
+                } else {
+                    break;
+                }
+            }
+
+            if (!okundu) return null;
+            return { deger: toplam, sonrakiIndex: i, ek: ek };
+        }
+
+        function sesliMetniCozumle(hamMetin) {
+            let metin = (hamMetin || '').toLocaleLowerCase('tr-TR').trim();
+
+            // Virgüllü ondalık sayıları noktaya çevir: "2,5" -> "2.5"
+            metin = metin.replace(/(\d+),(\d+)/g, '$1.$2');
+
+            // "5x10x3" veya "5×10" gibi ifadeleri ayır
+            metin = metin.replace(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/g, '$1 | $2');
+            metin = metin.replace(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/g, '$1 | $2');
+
+            // Çok kelimeli dolgu ifadelerini ayırıcıya çevir
+            metin = metin.replace(
+                /(?:^|\s)(?:bir dakika|bi dakka|bir saniye|bi saniye|dur bakalım|ne bileyim|bir bakayım|bi bakayım|şöyle ki|yani işte)(?=\s|$)/g,
+                ' | '
+            );
+
+            // Noktalama işaretlerini ayırıcı yap (ondalık nokta hariç)
+            metin = metin.replace(/[,;!?:/\\()\[\]'"’‘\-]+/g, ' | ');
+            metin = metin.replace(/(?<!\d)\.(?!\d)/g, ' | ');
+
+            // Kelimelere böl ve "ııı / eee / şey" gibi dolguları '|' ayırıcısına dönüştür
+            const hamTokenler = metin.split(/\s+/).filter(Boolean);
+            const temizTokenler = [];
+
+            for (const tk of hamTokenler) {
+                if (tk === '|' || tk === 'çarpı' || tk === 'x' || tk === '×' || dolguMu(tk)) {
+                    if (temizTokenler[temizTokenler.length - 1] !== '|') {
+                        temizTokenler.push('|');
+                    }
+                } else {
+                    temizTokenler.push(tk);
+                }
+            }
+
+            // Türkçe yazılı sayıları rakama çevir ("iki buçuk" -> "2.5", "yirmi beş" -> "25")
+            const tokenler = turkceSayilariCevir(temizTokenler);
+
+            // Anlamlı tokenleri (ayırıcısız) indeksleyerek analiz et
+            const anlamli = tokenler.filter(t => t !== '|');
+            const kullanildi = new Array(anlamli.length).fill(false);
+
+            const sonuc = {
+                mod: null,
+                agacTuru: null,
+                ozelFiyat: null,
+                adet: null,
+                cap: null,
+                uzunluk: null,
+                en: null,
+                boy: null,
+                kalinlik: null,
+                aksiyon: null // 'ekle' | 'sifirla'
+            };
+
+            const sayiMi = (idx) => idx >= 0 && idx < anlamli.length && !kullanildi[idx] && /^\d+(?:\.\d+)?$/.test(anlamli[idx]);
+            const fiyatSayisiOku = (idx) => {
+                if (idx < 0 || idx >= anlamli.length || kullanildi[idx]) return null;
+                const m = anlamli[idx].match(/^(\d+(?:\.\d+)?)(?:lik|lık|luk|lük)?$/);
+                return m ? parseFloat(m[1]) : null;
+            };
+
+            // 1) Aksiyon komutları ("listeye ekle", "ekle", "kaydet", "sıfırla", "temizle")
+            for (let i = 0; i < anlamli.length; i++) {
+                if (anlamli[i] === 'listeye' && anlamli[i + 1] === 'ekle') {
+                    sonuc.aksiyon = 'ekle';
+                    kullanildi[i] = kullanildi[i + 1] = true;
+                } else if (anlamli[i] === 'ekle' || anlamli[i] === 'kaydet') {
+                    sonuc.aksiyon = 'ekle';
+                    kullanildi[i] = true;
+                } else if (anlamli[i] === 'sıfırla' || anlamli[i] === 'temizle') {
+                    sonuc.aksiyon = 'sifirla';
+                    kullanildi[i] = true;
+                }
+            }
+
+            // 2) Ağaç türü tespiti (fiyatı da tüketerek ölçü sayılarıyla karışmasını önle)
+            const fiyatBirimMi = (w) => w === 'tl' || w === 'lira' || w === 'liralık' || w === 'lik' || w === 'lık' || w === 'luk' || w === 'lük';
+
+            const yanFiyatBul = (agacIdx) => {
+                // Öncesinde: "25 çam", "25lik çam", "25 liralık çam", "30 luk çam", "25 tl çam"
+                const p1 = fiyatSayisiOku(agacIdx - 1);
+                if (p1 !== null) {
+                    return { fiyat: p1, tuket: [agacIdx - 1] };
+                }
+                if (fiyatBirimMi(anlamli[agacIdx - 1])) {
+                    const p2 = fiyatSayisiOku(agacIdx - 2);
+                    if (p2 !== null) {
+                        return { fiyat: p2, tuket: [agacIdx - 2, agacIdx - 1] };
+                    }
+                }
+                // Sonrasında: "çam 25", "çam 25lik", "çam 25 tl", "çam 30 luk"
+                const n1 = fiyatSayisiOku(agacIdx + 1);
+                if (n1 !== null) {
+                    const tuket = [agacIdx + 1];
+                    if (fiyatBirimMi(anlamli[agacIdx + 2])) tuket.push(agacIdx + 2);
+                    return { fiyat: n1, tuket };
+                }
+                return null;
+            };
+
+            for (let i = 0; i < anlamli.length; i++) {
+                if (kullanildi[i]) continue;
+                const w = anlamli[i];
+
+                if (w === 'kavak' || w === 'kavağı') {
+                    sonuc.agacTuru = 'kavak';
+                    kullanildi[i] = true;
+                    const yf = yanFiyatBul(i);
+                    if (yf && yf.fiyat === 18) {
+                        yf.tuket.forEach(idx => kullanildi[idx] = true);
+                    }
+                    break;
+                }
+
+                if (w === 'çam' || w === 'çamı') {
+                    kullanildi[i] = true;
+                    const onceki = anlamli[i - 1] || '';
+                    const sonraki = anlamli[i + 1] || '';
+                    const yf = yanFiyatBul(i);
+
+                    if (onceki === 'yerli' || sonraki === 'yerli') {
+                        sonuc.agacTuru = 'cam-yerli';
+                        if (onceki === 'yerli') kullanildi[i - 1] = true;
+                        if (sonraki === 'yerli') kullanildi[i + 1] = true;
+                        if (yf && yf.fiyat === 18) yf.tuket.forEach(idx => kullanildi[idx] = true);
+                    } else if (onceki === 'normal' || sonraki === 'normal') {
+                        sonuc.agacTuru = 'cam-normal';
+                        if (onceki === 'normal') kullanildi[i - 1] = true;
+                        if (sonraki === 'normal') kullanildi[i + 1] = true;
+                        if (yf && yf.fiyat === 30) yf.tuket.forEach(idx => kullanildi[idx] = true);
+                    } else if (yf && yf.fiyat === 30) {
+                        sonuc.agacTuru = 'cam-normal';
+                        yf.tuket.forEach(idx => kullanildi[idx] = true);
+                    } else if (yf && yf.fiyat === 25) {
+                        sonuc.agacTuru = 'cam-25';
+                        yf.tuket.forEach(idx => kullanildi[idx] = true);
+                    } else if (yf && yf.fiyat === 18) {
+                        sonuc.agacTuru = 'cam-yerli';
+                        yf.tuket.forEach(idx => kullanildi[idx] = true);
+                    } else {
+                        sonuc.agacTuru = 'cam-25';
+                    }
+                    break;
+                }
+            }
+
+            // "tl / lira" ile belirtilen özel fiyat (örn: "22 tl")
+            if (!sonuc.agacTuru) {
+                for (let i = 1; i < anlamli.length; i++) {
+                    if ((anlamli[i] === 'tl' || anlamli[i] === 'lira' || anlamli[i] === 'liralık') && sayiMi(i - 1)) {
+                        const f = parseFloat(anlamli[i - 1]);
+                        if (f === 18) sonuc.agacTuru = 'kavak';
+                        else if (f === 25) sonuc.agacTuru = 'cam-25';
+                        else if (f === 30) sonuc.agacTuru = 'cam-normal';
+                        else if (f > 0) {
+                            sonuc.agacTuru = 'ozel';
+                            sonuc.ozelFiyat = f;
+                        }
+                        kullanildi[i - 1] = kullanildi[i] = true;
+                        break;
+                    }
+                }
+            }
+
+            // 3) Ağaç şekli (Yuvarlak / Biçilmiş)
+            for (let i = 0; i < anlamli.length; i++) {
+                if (kullanildi[i]) continue;
+                const w = anlamli[i];
+                if (w === 'yuvarlak' || w === 'tomruk' || w === 'kütük') {
+                    sonuc.mod = 'yuvarlak';
+                    kullanildi[i] = true;
+                } else if (w === 'kare' || w === 'biçilmiş' || w === 'kereste' || w === 'tahta' || w === 'kalas' || w === 'dikdörtgen') {
+                    sonuc.mod = 'kare';
+                    kullanildi[i] = true;
+                } else if (w === 'ağaç' || w === 'ağacı') {
+                    kullanildi[i] = true;
+                }
+            }
+
+            // 4) Adet ("5 adet", "5 tane", "adet 5")
+            for (let i = 0; i < anlamli.length; i++) {
+                if (kullanildi[i]) continue;
+                if (anlamli[i] === 'adet' || anlamli[i] === 'tane') {
+                    if (sayiMi(i - 1)) {
+                        sonuc.adet = Math.max(1, Math.round(parseFloat(anlamli[i - 1])));
+                        kullanildi[i - 1] = kullanildi[i] = true;
+                    } else if (sayiMi(i + 1)) {
+                        sonuc.adet = Math.max(1, Math.round(parseFloat(anlamli[i + 1])));
+                        kullanildi[i] = kullanildi[i + 1] = true;
+                    }
+                }
+            }
+
+            // 5) Etiketli ölçüler ("çap 30", "en 10", "boy 3", "kalınlık 5", "uzunluk 2")
+            const etiketler = {
+                'çap': 'cap', 'çapı': 'cap',
+                'uzunluk': 'uzunluk', 'uzunluğu': 'uzunluk',
+                'en': 'en', 'eni': 'en', 'genişlik': 'en', 'genişliği': 'en',
+                'boy': 'boy', 'boyu': 'boy',
+                'kalınlık': 'kalinlik', 'kalınlığı': 'kalinlik', 'kalın': 'kalinlik'
+            };
+
+            for (let i = 0; i < anlamli.length; i++) {
+                if (kullanildi[i]) continue;
+                const alan = etiketler[anlamli[i]];
+                if (!alan) continue;
+
+                if (sayiMi(i + 1)) {
+                    sonuc[alan] = parseFloat(anlamli[i + 1]);
+                    kullanildi[i] = kullanildi[i + 1] = true;
+                } else if (sayiMi(i - 1)) {
+                    sonuc[alan] = parseFloat(anlamli[i - 1]);
+                    kullanildi[i - 1] = kullanildi[i] = true;
+                }
+            }
+
+            // Etiketlere göre mod belirle
+            if (sonuc.en !== null || sonuc.kalinlik !== null) {
+                sonuc.mod = 'kare';
+            } else if (sonuc.cap !== null || sonuc.uzunluk !== null) {
+                sonuc.mod = 'yuvarlak';
+            }
+
+            // 6) Kalan etiketsiz sayıları (birim ipucuyla birlikte) topla
+            const kalanSayilar = [];
+            for (let i = 0; i < anlamli.length; i++) {
+                if (sayiMi(i)) {
+                    const sonraki = anlamli[i + 1] || '';
+                    let birim = null;
+                    if (sonraki === 'metre' || sonraki === 'mt' || sonraki === 'm') {
+                        birim = 'm';
+                        kullanildi[i + 1] = true;
+                    } else if (sonraki === 'santim' || sonraki === 'santimetre' || sonraki === 'cm') {
+                        birim = 'cm';
+                        kullanildi[i + 1] = true;
+                    }
+                    kalanSayilar.push({ deger: parseFloat(anlamli[i]), birim: birim });
+                    kullanildi[i] = true;
+                }
+            }
+
+            // Mod hâlâ belirsizse toplam ölçü sayısından anla
+            const bilinenKareSayisi = [sonuc.en, sonuc.boy, sonuc.kalinlik].filter(v => v !== null).length;
+            const toplamSayi = bilinenKareSayisi +
+                (sonuc.cap !== null ? 1 : 0) +
+                (sonuc.uzunluk !== null ? 1 : 0) +
+                kalanSayilar.length;
+
+            if (!sonuc.mod) {
+                if (toplamSayi >= 3) {
+                    sonuc.mod = 'kare';
+                } else if (toplamSayi === 2) {
+                    sonuc.mod = 'yuvarlak';
+                } else {
+                    sonuc.mod = aktifMod;
+                }
+            }
+
+            // Kalan sayıları ilgili alanlara yerleştir
+            if (sonuc.mod === 'yuvarlak') {
+                // Yuvarlak modda "boy" söylendiyse uzunluk olarak al
+                if (sonuc.uzunluk === null && sonuc.boy !== null) {
+                    sonuc.uzunluk = sonuc.boy;
+                    sonuc.boy = null;
+                }
+
+                // Birimi "metre" olan varsa uzunluğa koy
+                const metreIdx = kalanSayilar.findIndex(x => x.birim === 'm');
+                if (sonuc.uzunluk === null && metreIdx !== -1) {
+                    sonuc.uzunluk = kalanSayilar.splice(metreIdx, 1)[0].deger;
+                }
+
+                for (const item of kalanSayilar) {
+                    if (sonuc.cap === null) sonuc.cap = item.deger;
+                    else if (sonuc.uzunluk === null) sonuc.uzunluk = item.deger;
+                }
+            } else {
+                // Biçilmiş modda "uzunluk" söylendiyse boy olarak al
+                if (sonuc.boy === null && sonuc.uzunluk !== null) {
+                    sonuc.boy = sonuc.uzunluk;
+                    sonuc.uzunluk = null;
+                }
+
+                // Birimi "metre" olan varsa boya koy (örn: "5 çarpı 10 4 metre")
+                const metreIdx = kalanSayilar.findIndex(x => x.birim === 'm');
+                if (sonuc.boy === null && metreIdx !== -1) {
+                    sonuc.boy = kalanSayilar.splice(metreIdx, 1)[0].deger;
+                }
+
+                for (const item of kalanSayilar) {
+                    if (sonuc.en === null) sonuc.en = item.deger;
+                    else if (sonuc.boy === null) sonuc.boy = item.deger;
+                    else if (sonuc.kalinlik === null) sonuc.kalinlik = item.deger;
+                }
+            }
+
+            return sonuc;
+        }
+
+        function sesDurumuGoster(metin, tip = 'info') {
+            const box = document.getElementById('voice-status');
+            box.textContent = metin;
+            box.className = `voice-status visible ${tip}`;
+        }
+
+        function sesliButonGuncelle(aktif) {
+            dinleniyor = aktif;
+            const btn = document.getElementById('voice-btn');
+            const icon = document.getElementById('voice-icon');
+            const text = document.getElementById('voice-btn-text');
+
+            btn.classList.toggle('listening', aktif);
+            icon.textContent = aktif ? '🔴' : '🎤';
+            text.textContent = aktif ? 'DİNLİYORUM... (Durdurmak için bas)' : 'SESLİ SÖYLE, HESAPLA';
+        }
+
+        function sesliBaslatDurdur() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            if (!SpeechRecognition) {
+                sesDurumuGoster('⚠️ Bu tarayıcı sesli girişi desteklemiyor. Lütfen Chrome veya Safari ile açın.', 'warn');
+                return;
+            }
+
+            if (dinleniyor && sesTanima) {
+                sesTanima.stop();
+                return;
+            }
+
+            sesTanima = new SpeechRecognition();
+            sesTanima.lang = 'tr-TR';
+            sesTanima.interimResults = true;
+            sesTanima.continuous = false;
+            sesTanima.maxAlternatives = 1;
+
+            let sonMetin = '';
+
+            sesTanima.onstart = function() {
+                sesliButonGuncelle(true);
+                sesDurumuGoster('🎙️ Konuşabilirsiniz... ("ııı / eee" deseniz bile sorun değil)', 'info');
+            };
+
+            sesTanima.onresult = function(event) {
+                let birlesik = '';
+                let kesinMi = false;
+                for (let i = 0; i < event.results.length; i++) {
+                    birlesik += event.results[i][0].transcript + ' ';
+                    if (event.results[i].isFinal) kesinMi = true;
+                }
+                sonMetin = birlesik.trim();
+                sesDurumuGoster(`🗣️ "${sonMetin}"`, 'info');
+
+                if (kesinMi) {
+                    sesliSonucuUygula(sonMetin);
+                }
+            };
+
+            sesTanima.onerror = function(event) {
+                sesliButonGuncelle(false);
+                if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                    sesDurumuGoster('⚠️ Mikrofon izni verilmedi. Tarayıcıdan mikrofon iznini açın.', 'warn');
+                } else if (event.error === 'no-speech') {
+                    sesDurumuGoster('⚠️ Ses duyulmadı, tekrar basıp söyleyin.', 'warn');
+                } else if (event.error !== 'aborted') {
+                    sesDurumuGoster('⚠️ Ses algılanamadı, lütfen tekrar deneyin.', 'warn');
+                }
+            };
+
+            sesTanima.onend = function() {
+                sesliButonGuncelle(false);
+            };
+
+            try {
+                sesTanima.start();
+            } catch (err) {
+                sesliButonGuncelle(false);
+                sesDurumuGoster('⚠️ Mikrofon başlatılamadı, tekrar deneyin.', 'warn');
+            }
+        }
+
+        function sesliSonucuUygula(hamMetin) {
+            const veri = sesliMetniCozumle(hamMetin);
+
+            // Sadece "sıfırla / temizle" dendi ise
+            if (veri.aksiyon === 'sifirla' && veri.cap === null && veri.en === null) {
+                olculeriSifirla();
+                sesDurumuGoster('↺ Ölçüler sıfırlandı.', 'ok');
+                return;
+            }
+
+            // Sadece "ekle / listeye ekle" dendi ise mevcut sonucu ekle
+            const hicOlcuYok = veri.cap === null && veri.uzunluk === null &&
+                veri.en === null && veri.boy === null && veri.kalinlik === null;
+
+            if (veri.aksiyon === 'ekle' && hicOlcuYok) {
+                if (sonHesaplama) {
+                    agacaEkle();
+                    sesDurumuGoster('✅ Listeye eklendi!', 'ok');
+                } else {
+                    sesDurumuGoster('⚠️ Eklenecek hesap yok. Önce ölçüleri söyleyin.', 'warn');
+                }
+                return;
+            }
+
+            // Modu uygula
+            if (veri.mod && veri.mod !== aktifMod) {
+                modSec(veri.mod);
+            }
+
+            // Ağaç türünü uygula
+            if (veri.agacTuru) {
+                if (veri.agacTuru === 'ozel' && veri.ozelFiyat) {
+                    document.getElementById('ozel-fiyat').value = veri.ozelFiyat;
+                }
+                agacTuruSec(veri.agacTuru);
+            }
+
+            // Adet uygula
+            if (veri.adet !== null) {
+                document.getElementById('adet').value = veri.adet;
+            }
+
+            // Ölçüleri doldur
+            if (aktifMod === 'yuvarlak') {
+                if (veri.cap !== null) document.getElementById('cap').value = veri.cap;
+                if (veri.uzunluk !== null) document.getElementById('uzunluk').value = veri.uzunluk;
+            } else {
+                if (veri.en !== null) document.getElementById('en').value = veri.en;
+                if (veri.boy !== null) document.getElementById('boy').value = veri.boy;
+                if (veri.kalinlik !== null) document.getElementById('kalinlik').value = veri.kalinlik;
+            }
+
+            hesapla();
+
+            if (sonHesaplama) {
+                const ozet = `✅ ${sonHesaplama.modAdi} • ${sonHesaplama.agacTurAdi} • ${sonHesaplama.olcuMetni} → ${tlFormatla(sonHesaplama.toplamTutar)}`;
+                if (veri.aksiyon === 'ekle') {
+                    agacaEkle();
+                    sesDurumuGoster(`${ozet} (Listeye eklendi!)`, 'ok');
+                } else {
+                    sesDurumuGoster(ozet, 'ok');
+                }
+            } else if (!hicOlcuYok || veri.agacTuru || veri.mod) {
+                sesDurumuGoster('ℹ️ Söyledikleriniz girildi, eksik ölçüyü tamamlayabilirsiniz.', 'info');
+            } else {
+                sesDurumuGoster('⚠️ Ölçü anlaşılamadı. Örn: "Çap 30 boy 2" veya "10 3 5" deyin.', 'warn');
+            }
+        }
     </script>
 </body>
-</html> 
+</html>
